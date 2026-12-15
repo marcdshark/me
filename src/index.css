@@ -109,11 +109,10 @@ body {
 
 .hero { position: absolute; inset: 0; pointer-events: none; }
 .hero .foot {
-  position: absolute; left: 26px; right: 26px; bottom: 40px; display: flex; justify-content: space-between;
+  position: absolute; left: 26px; right: 26px; bottom: 40px; display: flex; justify-content: flex-end;
   font-size: clamp(1.05rem, 1.7vw, 1.6rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 500;
 }
-.hero .foot p { max-width: 15em; }
-.hero .foot p:last-child { text-align: right; }
+.hero .foot p { max-width: 15em; text-align: right; }
 
 /* Active project, shown once the ring has unrolled */
 .detail { position: absolute; left: 0; right: 0; bottom: 36px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 0 24px; opacity: 0; }
@@ -157,8 +156,8 @@ body {
 
 @media (max-width: 720px) {
   .about { grid-template-columns: 1fr; }
-  .hero .foot { flex-direction: column; gap: 4px; bottom: 84px; }
-  .hero .foot p:last-child { text-align: left; color: var(--muted); }
+  .hero .foot { justify-content: flex-start; bottom: 84px; }
+  .hero .foot p { text-align: left; }
   .links a:not(.cta) { display: none; }
   .chrome { left: 16px; right: 16px; }
   .hero .foot { left: 16px; right: 16px; }

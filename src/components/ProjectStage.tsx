@@ -135,7 +135,6 @@ export default function ProjectStage() {
       <div className="sticky">
         <div className="hero" ref={heroRef}>
           <div className="foot">
-            <p>{m.hero_name()}</p>
             <p>{m.hero_tagline()}</p>
           </div>
         </div>
