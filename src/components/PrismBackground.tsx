@@ -1,18 +1,91 @@
-import SharkPaths from './SharkPaths'
+import { useEffect, useRef } from 'react'
 
 export const BACKGROUND_ID = 'prism-bg'
 
-/** Fixed full-page shark: three blurred colour copies under a page-coloured copy, so only the fringes show. */
+// The shark mark (174 x 162) sits inside this box, which is scaled to fit the viewport.
+const VIEW = { x: -70, y: -50, w: 314, h: 262 }
+const SHARK = [
+  'M137.407 51.5327C103.807 9.13269 54.4075 -0.133977 33.9075 0.53269C43.0741 13.6994 61.4075 45.4327 61.4075 67.0327L137.407 51.5327Z',
+  'M171.907 58.0327L77.9075 116.533L115.407 121.033L124.407 159.533L171.907 58.0327Z',
+  'M0.407471 159.033L59.4075 76.0327L87.9075 103.533L0.407471 159.033Z',
+  'M64.9075 73.5327L169.907 51.5327L93.9075 100.533L64.9075 73.5327Z',
+]
+
+/** Three colour fringes under a page-coloured copy. `blur` is in viewBox units. */
+const LAYERS = [
+  { className: 'ch r', colorVar: '--fringe-r', blur: 5 },
+  { className: 'ch g', colorVar: '--fringe-g', blur: 5 },
+  { className: 'ch u', colorVar: '--fringe-b', blur: 5 },
+  { className: 'ghost', colorVar: '--bg', blur: 3 },
+]
+
+// Canvas pixels per CSS pixel. The shapes are heavily blurred, so half resolution is indistinguishable
+// and keeps each layer a small texture the GPU only has to move, never redraw.
+const RESOLUTION = 0.5
+
+function drawLayer(canvas: HTMLCanvasElement, color: string, blurUnits: number) {
+  const width = canvas.clientWidth
+  const height = canvas.clientHeight
+  const ctx = canvas.getContext('2d')
+  if (!ctx || !width || !height) return
+  canvas.width = Math.round(width * RESOLUTION)
+  canvas.height = Math.round(height * RESOLUTION)
+
+  const unit = Math.min(width / VIEW.w, height / VIEW.h) // one viewBox unit in CSS px
+  const scale = unit * RESOLUTION
+  const left = ((width - VIEW.w * unit) / 2 - VIEW.x * unit) * RESOLUTION
+  const top = ((height - VIEW.h * unit) / 2 - VIEW.y * unit) * RESOLUTION
+
+  // Blur via a shadow: the shape itself is drawn off-canvas and only its blurred shadow lands in view.
+  // (ctx.filter would be simpler but is missing in older Safari.)
+  const offset = canvas.width * 2
+  ctx.shadowColor = color
+  ctx.shadowBlur = blurUnits * scale * 2 // shadowBlur is twice the Gaussian sigma that CSS blur() uses
+  ctx.shadowOffsetX = offset
+  ctx.fillStyle = color
+  ctx.setTransform(scale, 0, 0, scale, left - offset, top)
+  for (const d of SHARK) ctx.fill(new Path2D(d))
+}
+
+/** Fixed full-page shark. Each layer is painted once into a small canvas; drift and scroll only transform them. */
 export default function PrismBackground() {
+  const canvases = useRef<(HTMLCanvasElement | null)[]>([])
+
+  useEffect(() => {
+    let raf = 0
+    function paint() {
+      const styles = getComputedStyle(document.documentElement)
+      LAYERS.forEach((layer, i) => {
+        const canvas = canvases.current[i]
+        if (canvas) drawLayer(canvas, styles.getPropertyValue(layer.colorVar).trim(), layer.blur)
+      })
+    }
+    function onResize() {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(paint)
+    }
+    paint()
+    window.addEventListener('resize', onResize)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
   return (
     <>
-      <div className="bg" id={BACKGROUND_ID} aria-hidden="true">
-        <svg viewBox="-70 -50 314 262" preserveAspectRatio="xMidYMid meet">
-          <g className="ch r"><SharkPaths /></g>
-          <g className="ch g"><SharkPaths /></g>
-          <g className="ch u"><SharkPaths /></g>
-          <g className="ghost"><SharkPaths /></g>
-        </svg>
+      <div className="bg" aria-hidden="true">
+        <div className="bg-shark" id={BACKGROUND_ID}>
+          {LAYERS.map((layer, i) => (
+            <canvas
+              key={layer.className}
+              className={layer.className}
+              ref={(el) => {
+                canvases.current[i] = el
+              }}
+            />
+          ))}
+        </div>
       </div>
       <div className="grain" aria-hidden="true" />
     </>
