@@ -32,30 +32,21 @@ body {
 
 /* === Background shark === */
 
-.bg {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  /* One unit of the shark's viewBox (314 x 262, scaled to fit) in screen pixels. */
-  --u: min(calc(100vw / 314), calc(100vh / 262));
-}
-/* --p is the scroll progress of the project stage (0 to 1), set on this element from ProjectStage. */
-.bg-shark {
-  position: absolute; inset: 0; will-change: transform, opacity;
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+/* --p is the scroll progress of the project stage (0 to 1), set from ProjectStage */
+.bg svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
   transform: scale(calc(1 + var(--p, 0) * .5)) rotate(calc(var(--p, 0) * -8deg));
   opacity: calc(1 - var(--p, 0) * .55);
 }
-/* Layers only ever change transform, so each blurred shark is drawn once and then moved on the GPU.
-   The blur sits on the inner <g> to stay in viewBox units. */
-.bg-shark svg { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
-.bg-shark .ch { mix-blend-mode: multiply; }
-.bg-shark .ch g { filter: blur(5px); }
-.bg-shark .ch.r { fill: var(--fringe-r); animation: ch1 9s ease-in-out infinite alternate; }
-.bg-shark .ch.g { fill: var(--fringe-g); animation: ch2 11s ease-in-out infinite alternate; }
-.bg-shark .ch.u { fill: var(--fringe-b); animation: ch3 13s ease-in-out infinite alternate; }
-.bg-shark .ghost { fill: var(--bg); opacity: .93; }
-.bg-shark .ghost g { filter: blur(3px); }
-@keyframes ch1 { from { transform: translate(calc(-5 * var(--u)), calc(2 * var(--u))); } to { transform: translate(calc(4 * var(--u)), calc(-3 * var(--u))); } }
-@keyframes ch2 { from { transform: translate(calc(3 * var(--u)), calc(5 * var(--u))); } to { transform: translate(calc(-4 * var(--u)), calc(-2 * var(--u))); } }
-@keyframes ch3 { from { transform: translate(calc(5 * var(--u)), calc(-4 * var(--u))); } to { transform: translate(calc(-3 * var(--u)), calc(5 * var(--u))); } }
+.bg .ch { mix-blend-mode: multiply; filter: blur(5px); }
+.bg .ch.r { fill: var(--fringe-r); animation: ch1 9s ease-in-out infinite alternate; }
+.bg .ch.g { fill: var(--fringe-g); animation: ch2 11s ease-in-out infinite alternate; }
+.bg .ch.u { fill: var(--fringe-b); animation: ch3 13s ease-in-out infinite alternate; }
+.bg .ghost { fill: var(--bg); filter: blur(3px); opacity: .93; }
+@keyframes ch1 { from { transform: translate(-5px, 2px); } to { transform: translate(4px, -3px); } }
+@keyframes ch2 { from { transform: translate(3px, 5px); } to { transform: translate(-4px, -2px); } }
+@keyframes ch3 { from { transform: translate(5px, -4px); } to { transform: translate(-3px, 5px); } }
 
 .grain {
   position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
