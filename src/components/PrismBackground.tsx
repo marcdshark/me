@@ -19,15 +19,16 @@ const LAYERS = [
   { className: 'ghost', colorVar: '--bg', blur: 3 },
 ]
 
-// Canvas pixels per CSS pixel. The shapes are heavily blurred, so half resolution is indistinguishable
-// and keeps each layer a small texture the GPU only has to move, never redraw.
-const RESOLUTION = 0.5
+// Layers are painted at one canvas pixel per CSS pixel (the shapes are blurred, so device resolution adds
+// nothing), capped so a very large window does not allocate huge textures.
+const MAX_CANVAS_PIXELS = 1_400_000
 
 function drawLayer(canvas: HTMLCanvasElement, color: string, blurUnits: number) {
   const width = canvas.clientWidth
   const height = canvas.clientHeight
   const ctx = canvas.getContext('2d')
   if (!ctx || !width || !height) return
+  const RESOLUTION = Math.min(1, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)))
   canvas.width = Math.round(width * RESOLUTION)
   canvas.height = Math.round(height * RESOLUTION)
 
@@ -49,9 +50,12 @@ function drawLayer(canvas: HTMLCanvasElement, color: string, blurUnits: number) 
 
 /** Fixed full-page shark. Each layer is painted once into a small canvas; drift and scroll only transform them. */
 export default function PrismBackground() {
+  const boxRef = useRef<HTMLDivElement>(null)
   const canvases = useRef<(HTMLCanvasElement | null)[]>([])
 
   useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
     let raf = 0
     function paint() {
       const styles = getComputedStyle(document.documentElement)
@@ -60,22 +64,23 @@ export default function PrismBackground() {
         if (canvas) drawLayer(canvas, styles.getPropertyValue(layer.colorVar).trim(), layer.blur)
       })
     }
-    function onResize() {
+    // Repaint only when the box itself changes size. Its height is the small viewport height, so the
+    // mobile address bar sliding in and out (which fires window resize) does not trigger a repaint.
+    const observer = new ResizeObserver(() => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(paint)
-    }
-    paint()
-    window.addEventListener('resize', onResize)
+    })
+    observer.observe(box)
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('resize', onResize)
+      observer.disconnect()
     }
   }, [])
 
   return (
     <>
       <div className="bg" aria-hidden="true">
-        <div className="bg-shark" id={BACKGROUND_ID}>
+        <div className="bg-shark" id={BACKGROUND_ID} ref={boxRef}>
           {LAYERS.map((layer, i) => (
             <canvas
               key={layer.className}

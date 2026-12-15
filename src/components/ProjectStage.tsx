@@ -105,8 +105,8 @@ export default function ProjectStage() {
         const sc = 1 + 0.2 * flat * Math.max(0, 1 - Math.abs(d))
         el.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${th.toFixed(4)}rad) scale(${sc.toFixed(3)})`
         el.style.opacity = (0.28 + 0.72 * depth).toFixed(3)
-        // Whole-pixel steps: a card is only re-drawn when its blur crosses a step, not on every frame.
-        const blur = Math.round((1 - depth) * 5)
+        // Half-pixel steps: a card is only re-drawn when its blur crosses a step, not on every frame.
+        const blur = Math.round((1 - depth) * 10) / 2
         const filter = blur ? `blur(${blur}px)` : ''
         if (el.style.filter !== filter) el.style.filter = filter
         el.style.zIndex = String(Math.round(2000 + z))

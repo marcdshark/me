@@ -32,14 +32,20 @@ body {
 
 /* === Background shark === */
 
+/* Sized with lvh/svh, not inset: 0, so nothing moves or resizes when a phone's address bar slides away. */
 .bg {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;
+  z-index: 0; pointer-events: none; overflow: hidden;
   /* One unit of the shark's viewBox (314 x 262, scaled to fit) in screen pixels. */
   --u: min(calc(100vw / 314), calc(100vh / 262));
 }
+@supports (height: 100svh) {
+  .bg { --u: min(calc(100vw / 314), calc(100svh / 262)); }
+}
 /* --p is the scroll progress of the project stage (0 to 1), set on this element from ProjectStage. */
+/* Same height as the sticky project stage, so the shark stays centred behind the ring. */
 .bg-shark {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh;
   transform: scale(calc(1 + var(--p, 0) * .5)) rotate(calc(var(--p, 0) * -8deg));
   opacity: calc(1 - var(--p, 0) * .55);
 }
@@ -54,14 +60,12 @@ body {
 @keyframes ch2 { from { transform: translate(calc(3 * var(--u)), calc(5 * var(--u))); } to { transform: translate(calc(-4 * var(--u)), calc(-2 * var(--u))); } }
 @keyframes ch3 { from { transform: translate(calc(5 * var(--u)), calc(-4 * var(--u))); } to { transform: translate(calc(-3 * var(--u)), calc(5 * var(--u))); } }
 
+/* Film grain. The noise is turned into black with varying alpha inside the SVG, which darkens the page
+   the way a multiply blend would, without making the browser blend the whole page every frame. */
 .grain {
-  position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Blending the grain over the whole page is costly on phone GPUs; plain alpha is close at this opacity. */
-@media (pointer: coarse) {
-  .grain { mix-blend-mode: normal; opacity: .035; }
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;
+  z-index: 3; pointer-events: none; opacity: .036;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.33 -.33 -.33 0 .685'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* === Corner header === */
