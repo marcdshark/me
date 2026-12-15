@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { PROJECTS, type SocialKey } from '../lib/projects'
+import { BACKGROUND_ID } from './PrismBackground'
 import { GithubIcon, XIcon, RedditIcon, TikTokIcon, InstagramIcon, YoutubeIcon } from './SocialIcons'
 import * as m from '../paraglide/messages.js'
 
@@ -55,15 +56,27 @@ export default function ProjectStage() {
     let last = performance.now()
     let shown = 0
     let raf = 0
+    let painted = false
+    const background = document.getElementById(BACKGROUND_ID)
 
     function frame(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const range = stage!.offsetHeight - window.innerHeight
       const target = clamp((window.scrollY - stage!.offsetTop) / range)
-      p += (target - p) * (reduce ? 1 : 0.12)
+
+      // Nothing to draw when scroll has settled and the ring is past its idle spin (which stops at p = 0.3).
+      const settled = Math.abs(target - p) < 1e-4
+      const spinning = !reduce && p < 0.3
+      if (painted && settled && !spinning) {
+        raf = requestAnimationFrame(frame)
+        return
+      }
+      painted = true
+
+      p = settled ? target : p + (target - p) * (reduce ? 1 : 0.12)
       progressRef.current = p
-      document.documentElement.style.setProperty('--p', p.toFixed(4))
+      background?.style.setProperty('--p', p.toFixed(4))
 
       const flat = ease(clamp((p - RING_END) / (FLAT_AT - RING_END))) // 0 = ring, 1 = flat row
       if (!reduce) drift += dt * 0.22 // idle rotation, faded out before the unroll starts
@@ -123,7 +136,7 @@ export default function ProjectStage() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('keydown', onKey)
-      document.documentElement.style.removeProperty('--p')
+      background?.style.removeProperty('--p')
     }
   }, [])
 
