@@ -1,5 +1,5 @@
 import { CONTACT_HREF } from './Header'
-import { GithubIcon, LinkedInIcon } from './SocialIcons'
+import { GithubIcon, LinkedInIcon, XIcon } from './SocialIcons'
 import * as m from '../paraglide/messages.js'
 
 export default function About() {
@@ -14,6 +14,9 @@ export default function About() {
         <p>{m.about_wave()}</p>
         <div className="nav">
           <a className="cta" href={CONTACT_HREF}>{m.contact_button()}</a>
+          <a href="https://x.com/maarcdshark" target="_blank" rel="noopener noreferrer" aria-label={m.social_x()}>
+            <XIcon />
+          </a>
           <a href="https://www.linkedin.com/in/marcquel/" target="_blank" rel="noopener noreferrer" aria-label={m.social_linkedin()}>
             <LinkedInIcon />
           </a>
