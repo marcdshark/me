@@ -1,16 +1,26 @@
 import SharkPaths from './SharkPaths'
 
-/** Fixed full-page shark: three blurred colour copies under a page-coloured copy, so only the fringes show. */
+export const BACKGROUND_ID = 'prism-bg'
+
+const VIEW_BOX = '-70 -50 314 262'
+
+/**
+ * Fixed full-page shark: three blurred colour copies under a page-coloured copy, so only the fringes show.
+ *
+ * Each copy is its own <svg> so the browser can keep it as a separate GPU layer: the blur is drawn once,
+ * and the drift animation and scroll transform only move finished layers around.
+ */
 export default function PrismBackground() {
   return (
     <>
       <div className="bg" aria-hidden="true">
-        <svg viewBox="-70 -50 314 262" preserveAspectRatio="xMidYMid meet">
-          <g className="ch r"><SharkPaths /></g>
-          <g className="ch g"><SharkPaths /></g>
-          <g className="ch u"><SharkPaths /></g>
-          <g className="ghost"><SharkPaths /></g>
-        </svg>
+        <div className="bg-shark" id={BACKGROUND_ID}>
+          {['ch r', 'ch g', 'ch u', 'ghost'].map((layer) => (
+            <svg key={layer} className={layer} viewBox={VIEW_BOX} preserveAspectRatio="xMidYMid meet">
+              <g><SharkPaths /></g>
+            </svg>
+          ))}
+        </div>
       </div>
       <div className="grain" aria-hidden="true" />
     </>
