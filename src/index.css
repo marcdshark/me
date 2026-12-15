@@ -59,6 +59,11 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Blending the grain over the whole page is costly on phone GPUs; plain alpha is close at this opacity. */
+@media (pointer: coarse) {
+  .grain { mix-blend-mode: normal; opacity: .035; }
+}
+
 /* === Corner header === */
 
 .chrome { position: fixed; z-index: 10; top: 22px; left: 26px; right: 26px; display: flex; justify-content: space-between; align-items: center; }
