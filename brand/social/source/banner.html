@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&display=swap" rel="stylesheet" />
+<style>
+  /* Social banner renderer, shark-only designs. ?v=glow|wash|school|trail|dark. --h is the banner height in px. */
+  * { box-sizing: border-box; margin: 0; }
+  :root { --bg: #f3f3f5; --r: #ff4a3d; --g: #19c9b0; --u: #3257ff; --blend: multiply; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  .grain { position: fixed; inset: 0; z-index: 9; opacity: .036; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.33 -.33 -.33 0 .685'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .wash { position: fixed; inset: 0; }
+  .shark { position: absolute; overflow: visible; isolation: isolate; }
+  .shark .ch { mix-blend-mode: var(--blend); filter: blur(var(--blur, 5px)); }
+  .shark .r { fill: var(--r); transform: translate(-5px, 2px); }
+  .shark .g { fill: var(--g); transform: translate(3px, 5px); }
+  .shark .u { fill: var(--u); transform: translate(5px, -4px); }
+  .shark .ghost { fill: var(--ghost, var(--bg)); filter: blur(calc(var(--blur, 5px) * .6)); opacity: .93; }
+
+  /* glow: soft colour light behind the shark */
+  body[data-v="glow"] .wash { background:
+    radial-gradient(55% 90% at 62% 45%, rgba(50,87,255,.20), transparent 70%),
+    radial-gradient(40% 80% at 82% 75%, rgba(25,201,176,.22), transparent 70%),
+    radial-gradient(45% 85% at 44% 70%, rgba(255,74,61,.16), transparent 70%); }
+  /* wash: the three fringe colours as a pastel field across the whole banner */
+  body[data-v="wash"], body[data-v="trail-wash"] { --ghost: #f7f5fa; }
+  /* thumb: the sharp logo mark, centred, for link previews */
+  .mark { position: absolute; left: 50%; top: 50%; overflow: visible; transform: translate(-50%, -50%); }
+  .mark g { mix-blend-mode: multiply; }
+  .mark .r { fill: var(--r); transform: translate(-9px, 4px); } .mark .g { fill: var(--g); transform: translate(7px, 9px); } .mark .u { fill: var(--u); transform: translate(8px, -8px); }
+  .mark .k { fill: #0d0d10; mix-blend-mode: normal; }
+  .word { position: absolute; left: 0; right: 0; top: 72%; text-align: center; font: 600 calc(var(--h) * .085)/1 "Inter Tight", sans-serif; letter-spacing: -.04em; color: #0d0d10; }
+  body[data-v="wash"] .wash, body[data-v="trail-wash"] .wash, body[data-v^="thumb"] .wash { background:
+    radial-gradient(60% 120% at 0% 0%, #ffd3cd, transparent 70%),
+    radial-gradient(60% 130% at 45% 110%, #c9f3ea, transparent 70%),
+    radial-gradient(70% 130% at 100% 10%, #d3dbff, transparent 70%), #f3f1f6; }
+  /* dark: the same shark as light on black */
+  body[data-v="dark"] { --bg: #0b0b0e; --blend: screen; --r: #ff5a4d; --g: #1fe0c4; --u: #4a6bff; }
+  body[data-v="dark"] .wash { background:
+    radial-gradient(50% 90% at 66% 50%, rgba(74,107,255,.16), transparent 70%),
+    radial-gradient(35% 70% at 50% 80%, rgba(255,90,77,.10), transparent 70%); }
+  body[data-v="dark"] .grain { filter: invert(1); opacity: .05; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="s">
+  <path d="M137.407 51.5327C103.807 9.13269 54.4075 -0.133977 33.9075 0.53269C43.0741 13.6994 61.4075 45.4327 61.4075 67.0327L137.407 51.5327Z" />
+  <path d="M171.907 58.0327L77.9075 116.533L115.407 121.033L124.407 159.533L171.907 58.0327Z" />
+  <path d="M0.407471 159.033L59.4075 76.0327L87.9075 103.533L0.407471 159.033Z" />
+  <path d="M64.9075 73.5327L169.907 51.5327L93.9075 100.533L64.9075 73.5327Z" />
+</g></defs></svg>
+<div class="wash"></div>
+<div id="stage"></div>
+<div class="grain"></div>
+<script>
+  const v = new URLSearchParams(location.search).get('v') || 'glow'
+  document.body.dataset.v = v
+  const H = innerHeight
+  const stage = document.getElementById('stage')
+  /** x, y: centre in % of the banner. h: height as a fraction of banner height. blur: in shark units (shark is 174 wide). */
+  function shark({ x, y, h, rot = -4, blur = 5, opacity = 1 }) {
+    stage.insertAdjacentHTML('beforeend', `<svg class="shark" viewBox="0 0 174 162" style="height:${h * H}px;left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${rot}deg);opacity:${opacity};--blur:${blur}px">
+      <use class="ch r" href="#s" /><use class="ch g" href="#s" /><use class="ch u" href="#s" /><use class="ghost" href="#s" /></svg>`)
+  }
+  const hero = { x: 67, y: 51, h: 0.84 }
+  if (v === 'school') {
+    // A shoal: small, soft sharks further away, one in focus.
+    ;[[7, 26, .13, 15, .4], [21, 70, .22, 13, .5], [37, 30, .34, 10, .7], [50, 80, .16, 15, .45], [88, 20, .2, 13, .5], [94, 80, .3, 11, .6]]
+      .forEach(([x, y, h, blur, opacity]) => shark({ x, y, h, blur, opacity }))
+    shark(hero)
+  } else if (v === 'trail' || v === 'trail-wash') {
+    // Motion streak: fading copies behind the shark, along its heading.
+    for (let i = 9; i >= 1; i--) shark({ x: 71 - i * 5.2, y: 51 + i * 1.6, h: 0.84, blur: 5 + i * 2.2, opacity: 0.42 * Math.pow(0.72, i - 1) })
+    shark({ ...hero, x: 71 })
+  } else if (v.startsWith('thumb')) {
+    document.documentElement.style.setProperty('--h', H + 'px')
+    const word = v === 'thumb-word'
+    stage.insertAdjacentHTML('beforeend', `<svg class="mark" viewBox="-14 -14 202 190" style="height:${H * (word ? .4 : .46)}px;top:${word ? 44 : 50}%">
+      <g class="r"><use href="#s" /></g><g class="g"><use href="#s" /></g><g class="u"><use href="#s" /></g><g class="k"><use href="#s" /></g></svg>${word ? '<div class="word">marcdshark</div>' : ''}`)
+  } else {
+    shark(hero)
+  }
+</script>
+</body>
+</html>
