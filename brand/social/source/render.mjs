@@ -7,7 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const [outDir, dracoPath] = process.argv.slice(2)
 const page = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'banner.html')).href
-const PLATFORMS = process.argv[5] ? { [process.argv[5]]: [1200, 627] } : { x: [1500, 500], linkedin: [1584, 396] }
+const [customName, customSize = '1200x627'] = (process.argv[5] || '').split(':')
+const PLATFORMS = customName ? { [customName]: customSize.split('x').map(Number) } : { x: [1500, 500], linkedin: [1584, 396] }
 const VARIANTS = (process.argv[4] || 'glow,wash,school,trail,dark').split(',')
 const port = 9335
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [

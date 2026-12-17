@@ -31,7 +31,7 @@
   .mark .r { fill: var(--r); transform: translate(-9px, 4px); } .mark .g { fill: var(--g); transform: translate(7px, 9px); } .mark .u { fill: var(--u); transform: translate(8px, -8px); }
   .mark .k { fill: #0d0d10; mix-blend-mode: normal; }
   .word { position: absolute; left: 0; right: 0; top: 72%; text-align: center; font: 600 calc(var(--h) * .085)/1 "Inter Tight", sans-serif; letter-spacing: -.04em; color: #0d0d10; }
-  body[data-v="wash"] .wash, body[data-v="trail-wash"] .wash, body[data-v^="thumb"] .wash { background:
+  body[data-v="wash"] .wash, body[data-v="trail-wash"] .wash, body[data-v^="thumb"] .wash, body[data-v="avatar-wash"] .wash { background:
     radial-gradient(60% 120% at 0% 0%, #ffd3cd, transparent 70%),
     radial-gradient(60% 130% at 45% 110%, #c9f3ea, transparent 70%),
     radial-gradient(70% 130% at 100% 10%, #d3dbff, transparent 70%), #f3f1f6; }
@@ -40,7 +40,12 @@
   body[data-v="dark"] .wash { background:
     radial-gradient(50% 90% at 66% 50%, rgba(74,107,255,.16), transparent 70%),
     radial-gradient(35% 70% at 50% 80%, rgba(255,90,77,.10), transparent 70%); }
-  body[data-v="dark"] .grain { filter: invert(1); opacity: .05; }
+  body[data-v="dark"] .grain, body[data-v="avatar-dark"] .grain { filter: invert(1); opacity: .05; }
+  /* avatar: the logo mark alone on a square, kept inside the circle most sites crop to */
+  body[data-v="avatar-dark"] { --bg: #0b0b0e; --r: #ff5a4d; --g: #1fe0c4; --u: #4a6bff; }
+  body[data-v="avatar-dark"] .mark g { mix-blend-mode: screen; }
+  body[data-v="avatar-dark"] .mark .k { fill: #f3f3f5; mix-blend-mode: normal; }
+  body[data-v="avatar-white"] { --bg: #fff; }
 </style>
 </head>
 <body>
@@ -73,10 +78,10 @@
     // Motion streak: fading copies behind the shark, along its heading.
     for (let i = 9; i >= 1; i--) shark({ x: 71 - i * 5.2, y: 51 + i * 1.6, h: 0.84, blur: 5 + i * 2.2, opacity: 0.42 * Math.pow(0.72, i - 1) })
     shark({ ...hero, x: 71 })
-  } else if (v.startsWith('thumb')) {
+  } else if (v.startsWith('thumb') || v.startsWith('avatar')) {
     document.documentElement.style.setProperty('--h', H + 'px')
     const word = v === 'thumb-word'
-    stage.insertAdjacentHTML('beforeend', `<svg class="mark" viewBox="-14 -14 202 190" style="height:${H * (word ? .4 : .46)}px;top:${word ? 44 : 50}%">
+    stage.insertAdjacentHTML('beforeend', `<svg class="mark" viewBox="-14 -14 202 190" style="height:${H * (word ? .4 : v.startsWith('avatar') ? .5 : .46)}px;top:${word ? 44 : 50}%">
       <g class="r"><use href="#s" /></g><g class="g"><use href="#s" /></g><g class="u"><use href="#s" /></g><g class="k"><use href="#s" /></g></svg>${word ? '<div class="word">marcdshark</div>' : ''}`)
   } else {
     shark(hero)
