@@ -21,6 +21,22 @@ export interface Project {
 /** Newest first. The number on each card is the order they were built in, so the last entry is 01. */
 export const PROJECTS: Project[] = [
   {
+    id: 'amor-it',
+    title: () => m.project_amorit_title(),
+    tagline: () => m.project_amorit_tagline(),
+    kind: () => m.project_amorit_kind(),
+    url: 'https://amor-it.com',
+    // The heart-topped "i" from the Amor-it app icon.
+    icon: (
+      <svg viewBox="80 45 352 426" fill="currentColor">
+        <path d="M256 270V446" stroke="currentColor" strokeWidth="30" strokeLinecap="round" />
+        <path transform="translate(64 -14) scale(16)" d="M12 22 3.2 13.2a5.2 5.2 0 0 1 7.35-7.35L12 7.3l1.45-1.45a5.2 5.2 0 0 1 7.35 7.35Z" />
+      </svg>
+    ),
+    cover: 'linear-gradient(155deg,#e0283f,#a50d25)',
+    ink: '#fcfbf8',
+  },
+  {
     id: 'drawbook',
     title: () => m.project_drawbook_title(),
     tagline: () => m.project_drawbook_tagline(),
