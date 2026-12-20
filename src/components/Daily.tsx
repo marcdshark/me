@@ -98,7 +98,7 @@ export function DailyStreak() {
     if (d.getDate() === 1) months.push({ col: Math.floor((lead + i) / 7), name: monthName.format(d) })
     const post = byDay.get(key)
     const state = post ? 'on' : d < DAILY_START ? 'before' : key > todayKey ? 'future' : 'miss'
-    const cls = [state, post === latest && 'latest', key === todayKey && 'today', key === sel.key && 'sel', key === pinned.key && 'pinned'].filter(Boolean).join(' ')
+    const cls = [state, key === todayKey && 'today', key === sel.key && 'sel', key === pinned.key && 'pinned'].filter(Boolean).join(' ')
     const label = `${dateName.format(d)}${post ? `: ${post.title}` : ''}`
     cells.push(
       state === 'before' ? (
