@@ -61,24 +61,23 @@ export function DailyStreak() {
 
   // Always opens on the current year.
   const [year, setYear] = useState(today.getFullYear())
-  // A click pins a day; hovering any day only previews it until the pointer leaves the grid.
+  // Only a click picks a day; hovering changes nothing but the square's size.
   type Pick = { key: string; post?: DailyPost }
   // Starts on the latest post, or on today when that post is from an earlier year.
   const [pinned, setPinned] = useState<Pick>(() =>
     latest.day.getFullYear() === today.getFullYear() ? { key: latest.date, post: latest } : { key: todayKey, post: byDay.get(todayKey) },
   )
-  const [preview, setPreview] = useState<Pick | null>(null)
 
   // On narrow screens the year scrolls sideways: bring today (or the pinned day in other years) into the middle.
   const scrollRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const box = scrollRef.current
-    const cell = box?.querySelector<HTMLElement>('.today') ?? box?.querySelector<HTMLElement>('.pinned')
+    const cell = box?.querySelector<HTMLElement>('.today') ?? box?.querySelector<HTMLElement>('.sel')
     if (!box || !cell || box.scrollWidth <= box.clientWidth) return
     const offset = cell.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft
     box.scrollLeft = offset - box.clientWidth / 2 + cell.offsetWidth / 2
   }, [year])
-  const sel = preview ?? pinned
+  const sel = pinned
 
   const locale = document.documentElement.lang || 'en'
   const monthName = new Intl.DateTimeFormat(locale, { month: 'short' })
@@ -98,13 +97,13 @@ export function DailyStreak() {
     if (d.getDate() === 1) months.push({ col: Math.floor((lead + i) / 7), name: monthName.format(d) })
     const post = byDay.get(key)
     const state = post ? 'on' : d < DAILY_START ? 'before' : key > todayKey ? 'future' : 'miss'
-    const cls = [state, key === todayKey && 'today', key === sel.key && 'sel', key === pinned.key && 'pinned'].filter(Boolean).join(' ')
+    const cls = [state, key === todayKey && 'today', key === sel.key && 'sel'].filter(Boolean).join(' ')
     const label = `${dateName.format(d)}${post ? `: ${post.title}` : ''}`
     cells.push(
       state === 'before' ? (
         <span key={key} className={cls} />
       ) : (
-        <button key={key} className={cls} aria-label={label} aria-pressed={key === pinned.key} onClick={() => { setPinned({ key, post }); setPreview(null) }} onMouseEnter={() => setPreview({ key, post })} />
+        <button key={key} className={cls} aria-label={label} aria-pressed={key === pinned.key} onClick={() => setPinned({ key, post })} />
       ),
     )
   }
@@ -136,7 +135,7 @@ export function DailyStreak() {
               <span key={name} style={{ gridColumn: `${col + 1} / span 4` }}>{name}</span>
             ))}
           </div>
-          <div className="grid" onMouseLeave={() => setPreview(null)}>{cells}</div>
+          <div className="grid">{cells}</div>
         </div>
       </div>
 
