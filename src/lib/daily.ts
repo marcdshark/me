@@ -1,0 +1,56 @@
+export const DAILY_REPO = 'https://github.com/marcdshark/daily'
+
+/** Where a daily was posted. `github` is the post's folder in the daily repo. */
+export type DailyLinkKey = 'github' | 'x' | 'linkedin' | 'instagram' | 'tiktok' | 'youtube'
+
+interface DailyEntry {
+  /** YYYY-MM-DD, the day it was posted */
+  date: string
+  title: string
+  links: Partial<Record<DailyLinkKey, string>>
+}
+
+/** One entry per post, in any order. Add the social links as each post goes up. */
+const ENTRIES: DailyEntry[] = [
+  {
+    date: '2026-12-20',
+    title: 'TLA-ts finds a potential bug in zustand',
+    links: {
+      github: `${DAILY_REPO}/tree/main/26.12.20-zustand`,
+      x: 'https://x.com/maarcdshark/status/2134658094990848491',
+      linkedin: 'https://www.linkedin.com/posts/marcquel_3-steps-thats-all-tla-ts-needed-to-find-activity-7540424281701249024-Wpd-',
+    },
+  },
+]
+
+export interface DailyPost extends DailyEntry {
+  day: Date
+}
+
+const parse = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+const pad2 = (n: number) => String(n).padStart(2, '0')
+export const dayKey = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+
+const sorted = [...ENTRIES].sort((a, b) => a.date.localeCompare(b.date))
+export const DAILY_START = parse(sorted[0].date)
+
+/** Newest first. */
+export const DAILY_POSTS: DailyPost[] = sorted
+  .map((e) => ({ ...e, day: parse(e.date) }))
+  .reverse()
+
+/** Days in a row ending with the latest post, as long as that post is from today or yesterday. */
+export function currentStreak(today: Date) {
+  const have = new Set(DAILY_POSTS.map((p) => p.date))
+  const d = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  if (!have.has(dayKey(d))) d.setDate(d.getDate() - 1)
+  let run = 0
+  while (have.has(dayKey(d))) {
+    run++
+    d.setDate(d.getDate() - 1)
+  }
+  return run
+}

@@ -31,5 +31,17 @@
   "social_instagram": "Instagram",
   "social_youtube": "YouTube",
   "social_linkedin": "LinkedIn",
+  "mode_label": "Show",
+  "mode_projects": "Projects",
+  "mode_daily": "Daily",
+  "mode_projects_line": "Projects are products I run and keep shipping, each with its own home.",
+  "mode_daily_line": "Dailies are one small thing I build each day, posted on social media with the full source on GitHub.",
+  "daily_streak": "days in a row",
+  "daily_total": "{count} built",
+  "daily_source": "Source",
+  "daily_prev_year": "Previous year",
+  "daily_next_year": "Next year",
+  "daily_no_post": "Nothing built this day.",
+  "daily_upcoming": "Not built yet.",
   "language_label": "Language"
 }

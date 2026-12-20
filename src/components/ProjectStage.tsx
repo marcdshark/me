@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from 'react'
+import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react'
 import { PROJECTS, type SocialKey } from '../lib/projects'
 import { BACKGROUND_ID } from './PrismBackground'
 import { GithubIcon, XIcon, RedditIcon, TikTokIcon, InstagramIcon, YoutubeIcon } from './SocialIcons'
@@ -34,7 +34,8 @@ function stepProject(stage: HTMLElement | null, dir: 1 | -1) {
   window.scrollBy({ top: dir * perProject, behavior: 'smooth' })
 }
 
-export default function ProjectStage() {
+/** `stageExtra` sits over the stage, under the header (the Projects / Daily switch). */
+export default function ProjectStage({ stageExtra }: { stageExtra?: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
@@ -181,6 +182,8 @@ export default function ProjectStage() {
             ))}
           </div>
         </div>
+
+        {stageExtra}
 
         <div className="detail" ref={detailRef}>
           <h2>{project.title()}</h2>

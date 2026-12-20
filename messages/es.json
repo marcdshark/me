@@ -30,5 +30,17 @@
   "social_instagram": "Instagram",
   "social_youtube": "YouTube",
   "social_linkedin": "LinkedIn",
+  "mode_label": "Mostrar",
+  "mode_projects": "Proyectos",
+  "mode_daily": "Diario",
+  "mode_projects_line": "Los proyectos son productos que llevo y sigo mejorando, cada uno con su propia web.",
+  "mode_daily_line": "Cada día construyo algo pequeño, lo publico en redes sociales y dejo el código en GitHub.",
+  "daily_streak": "días seguidos",
+  "daily_total": "{count} construidos",
+  "daily_source": "Código",
+  "daily_prev_year": "Año anterior",
+  "daily_next_year": "Año siguiente",
+  "daily_no_post": "Este día no construí nada.",
+  "daily_upcoming": "Aún no construido.",
   "language_label": "Idioma"
 }
