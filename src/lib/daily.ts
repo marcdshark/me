@@ -13,6 +13,15 @@ interface DailyEntry {
 /** One entry per post, in any order. Add the social links as each post goes up. */
 const ENTRIES: DailyEntry[] = [
   {
+    date: '2026-12-22',
+    title: 'How Qwen4-35B-A3B tells Santa from Satan',
+    links: {
+      github: `${DAILY_REPO}/tree/main/26.12.22-santa-satan`,
+      x: 'https://x.com/maarcdshark/status/2135373021133066574',
+      linkedin: 'https://www.linkedin.com/feed/update/urn:li:activity:7541139442632151040/',
+    },
+  },
+  {
     date: '2026-12-21',
     title: 'A Wordle scorer the Rattle compiler had to prove',
     links: {
