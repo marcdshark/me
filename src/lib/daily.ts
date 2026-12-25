@@ -13,6 +13,14 @@ interface DailyEntry {
 /** One entry per post, in any order. Add the social links as each post goes up. */
 const ENTRIES: DailyEntry[] = [
   {
+    date: '2026-12-26',
+    title: 'Opus 5.6 runs Santa’s night for real',
+    links: {
+      github: `${DAILY_REPO}/tree/main/26.12.26-santas-night`,
+      x: 'https://x.com/maarcdshark/status/2136607648963260697',
+    },
+  },
+  {
     date: '2026-12-24',
     title: 'The US tax code goes in circles',
     links: {
