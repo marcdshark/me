@@ -13,6 +13,14 @@ interface DailyEntry {
 /** One entry per post, in any order. Add the social links as each post goes up. */
 const ENTRIES: DailyEntry[] = [
   {
+    date: '2026-12-31',
+    title: 'Draw your country from memory',
+    links: {
+      github: `${DAILY_REPO}/tree/main/26.12.31-draw`,
+      x: 'https://x.com/maarcdshark/status/2138630904553840677',
+    },
+  },
+  {
     date: '2026-12-30',
     title: 'A map of when Europe eats',
     links: {
